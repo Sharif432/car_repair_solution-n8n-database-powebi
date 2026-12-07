@@ -72,3 +72,5 @@ While Google Sheets provides an accessible spreadsheet UI for workshop staff dur
 * Native **Power BI PostgreSQL connector** with query folding and fast relational reporting.
 
 ![Dashboard](power_bi/Screenshot/overview-dashboard.PNG)
+
+![Architecture](n8n/workflowv2.drawio.png)
