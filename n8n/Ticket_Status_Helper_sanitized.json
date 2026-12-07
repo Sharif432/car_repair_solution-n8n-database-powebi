@@ -1,0 +1,475 @@
+{
+  "name": "Ticket Status Helper",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "jsonExample",
+        "jsonExample": "{\n  \"ticket_number\": \"TKT-03122026-0001\",\n  \"old_resolve\": \"New\",\n  \"new_resolve\":  \"Pending\",\n  \"followup_stage\": \"INITIAL_SENT\",\n  \"updated_by\": \"System (Telegram Bot)\",\n  \"notes\": \"Ticket raised via Telegram and initial estimate sent\"\n}"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "f46f3416-6acc-4e60-9e7b-0056956c59e0",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Mechanic Workshop Sheet (Sample)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1045838546,
+          "mode": "list",
+          "cachedResultName": "Status Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Log ID": "={{ $json.log_id }}",
+            "Ticket number": "={{ $json.ticket_number }}",
+            "Timestamp": "={{ $json.timestamp }}",
+            "Old Resolve": "={{ $json.old_resolve }}",
+            "New Resolve": "={{ $json.new_resolve }}",
+            "Followup Stage": "={{ $json.followup_stage }}",
+            "Updated By": "={{ $json.updated_by }}",
+            "Notes": "={{ $json.notes }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Log ID",
+              "displayName": "Log ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Ticket number",
+              "displayName": "Ticket number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Old Resolve",
+              "displayName": "Old Resolve",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "New Resolve",
+              "displayName": "New Resolve",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Followup Stage",
+              "displayName": "Followup Stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Updated By",
+              "displayName": "Updated By",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Notes",
+              "displayName": "Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        0
+      ],
+      "id": "bb948c7c-8860-43b0-a119-5336180aa2d8",
+      "name": "Append Status Log",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "fake-gsheets-cred-001",
+          "name": "Google Sheets (Sample)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const triggerItems = $('When Executed by Another Workflow').all().map(i => i.json);\n\nconst existingRows = $input.all().map(i => i.json);\n\nlet maxSeq = 0;\nfor (const row of existingRows) {\n  const rawId = String(row['Log ID'] ?? row.log_id ?? '').trim();\n  const match = rawId.match(/(\\d+)$/);\n  if (match) {\n    const num = parseInt(match[1], 10);\n    if (!Number.isNaN(num) && num > maxSeq) {\n      maxSeq = num;\n    }\n  }\n}\n\nconst nowFormatted = $now.toFormat('dd-MM-yyyy HH:mm');\n\nreturn triggerItems.map((input, idx) => {\n  const nextSeq = maxSeq + idx + 1;\n  const paddedSeq = String(nextSeq).padStart(4, '0');\n\n  return {\n    json: {\n      log_id: `LOG-${paddedSeq}`,\n      ticket_number: String(input.ticket_number || '').trim(),\n      timestamp: nowFormatted,\n      old_resolve: String(input.old_resolve || 'Pending').trim(),\n      new_resolve: String(input.new_resolve || input.old_resolve || 'Pending').trim(),\n      followup_stage: String(input.followup_stage || 'INITIAL_SENT').trim(),\n      updated_by: String(input.updated_by || 'System').trim(),\n      notes: String(input.notes || '').trim()\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "6a74e941-3d15-4ef5-ace3-e1e66c163525",
+      "name": "Prepare Log Entry"
+    },
+    {
+      "parameters": {
+        "content": "## I'm a note \n[Done] read log number and increament by 1 for every new log\n[pending] status update system\n[pending] mechanics update \n[pending] Notes for each update",
+        "height": 320,
+        "width": 272
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -400,
+        -80
+      ],
+      "typeVersion": 1,
+      "id": "c1d34523-5415-4884-a91e-9558f2c4eb52",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Mechanic Workshop Sheet (Sample)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Ticket Issue",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Ticket number": "={{ $('Prepare Log Entry').item.json.ticket_number }}",
+            "Resolve": "={{ $('Prepare Log Entry').item.json.new_resolve }}",
+            "Followup Notes": "={{ $('Prepare Log Entry').item.json.notes }}",
+            "Send Followup": "NO",
+            "Last Updated": "={{ $('Prepare Log Entry').item.json.timestamp }}"
+          },
+          "matchingColumns": [
+            "Ticket number"
+          ],
+          "schema": [
+            {
+              "id": "Ticket number",
+              "displayName": "Ticket number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone Number",
+              "displayName": "Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Car Maker",
+              "displayName": "Car Maker",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Car Model",
+              "displayName": "Car Model",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Issue",
+              "displayName": "Issue",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "comment",
+              "displayName": "comment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Ticket Raise",
+              "displayName": "Ticket Raise",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Resolve",
+              "displayName": "Resolve",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Chat ID",
+              "displayName": "Chat ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Followup Stage",
+              "displayName": "Followup Stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Followup Notes",
+              "displayName": "Followup Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Send Followup",
+              "displayName": "Send Followup",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Last Updated",
+              "displayName": "Last Updated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        896,
+        0
+      ],
+      "id": "1b580c04-a2fc-4f01-97a1-7e8286f921b8",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "fake-gsheets-cred-001",
+          "name": "Google Sheets (Sample)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Mechanic Workshop Sheet (Sample)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1045838546,
+          "mode": "list",
+          "cachedResultName": "Status Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit"
+        },
+        "filtersUI": {
+          "values": []
+        },
+        "options": {
+          "dataLocationOnSheet": {
+            "values": {
+              "rangeDefinition": "detectAutomatically",
+              "readRowsUntil": "firstEmptyRow"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "e7bc8463-2006-4f80-ad0a-743b32de345e",
+      "name": "Get latest Log",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "fake-gsheets-cred-001",
+          "name": "Google Sheets (Sample)"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Get latest Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Log Entry": {
+      "main": [
+        [
+          {
+            "node": "Append Status Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append Status Log": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get latest Log": {
+      "main": [
+        [
+          {
+            "node": "Prepare Log Entry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "00000000-0000-0000-0000-000000000000",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "nodeGroups": [],
+  "id": "YOUR_SUBWORKFLOW_ID",
+  "tags": []
+}
