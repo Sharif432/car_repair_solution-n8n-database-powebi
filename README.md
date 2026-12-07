@@ -1,1 +1,1 @@
-![Dashboard](powerbi/Screenshot/overview-dashboard.PNG)
+![Dashboard](power_bi/Screenshot/overview-dashboard.PNG)
