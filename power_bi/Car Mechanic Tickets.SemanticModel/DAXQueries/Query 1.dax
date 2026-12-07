@@ -1,0 +1,33 @@
+// Welcome to DAX query view! Learn more about DAX queries at https://aka.ms/dax-queries.
+// Right-click on tables, columns, or measures in the data pane to access quick queries, or ask Copilot for help writing DAX.
+Avg Turnaround Hours = 
+VAR TicketDurations =
+    ADDCOLUMNS(
+        SUMMARIZE(
+            'Status Log',
+            'Status Log'[Ticket number]
+        ),
+        "@StartTime",
+            CALCULATE(
+                MIN('Status Log'[Timestamp]),
+                'Status Log'[Followup Stage] = "INITIAL_SENT"
+            ),
+        "@EndTime",
+            CALCULATE(
+                MAX('Status Log'[Timestamp]),
+                'Status Log'[New Resolve] = "Resolved"
+                    || 'Status Log'[Followup Stage] = "RESOLVED"
+            )
+    )
+VAR ValidDurations =
+    FILTER(
+        TicketDurations,
+        NOT ISBLANK([@StartTime])
+            && NOT ISBLANK([@EndTime])
+            && [@EndTime] >= [@StartTime]
+    )
+RETURN
+    AVERAGEX(
+        ValidDurations,
+        DATEDIFF([@StartTime], [@EndTime], MINUTE) / 60
+    )

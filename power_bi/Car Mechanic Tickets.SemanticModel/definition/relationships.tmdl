@@ -1,0 +1,23 @@
+relationship 4fbcabf0-260e-4366-b1cb-8621f06bafdf
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Status Log'.Timestamp
+	toColumn: LocalDateTable_d8ab0317-7a30-4e03-888f-d0d131bb8f2b.Date
+
+relationship 2ae9e84d-aa6b-40d5-9709-aa109b145bf8
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Ticket Issue'.'Ticket Raise'
+	toColumn: LocalDateTable_ad0a595b-58f1-49cc-a24c-7349cb52dce1.Date
+
+relationship c1911d7a-abcd-49e4-ab42-2568c4bf2776
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Ticket Issue'.'Last Updated'
+	toColumn: LocalDateTable_94bc4a86-9db9-4221-bcb9-4dd24b9ac548.Date
+
+relationship AutoDetected_df2540f7-c564-482d-aac8-3d1f7ba6405d
+	fromColumn: 'Ticket Issue'.Issue
+	toColumn: 'Assesment Price'.Issue
+
+relationship ef287429-74fb-463a-4b0a-5891d3d20433
+	fromColumn: 'Status Log'.'Ticket number'
+	toColumn: 'Ticket Issue'.'Ticket number'
+

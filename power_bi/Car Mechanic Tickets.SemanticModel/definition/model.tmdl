@@ -1,0 +1,25 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["Status Log","Assesment Price","Ticket Issue"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table 'Status Log'
+ref table DateTableTemplate_4863f26e-f524-4ff8-9a39-3928ed8ac023
+ref table LocalDateTable_d8ab0317-7a30-4e03-888f-d0d131bb8f2b
+ref table 'Assesment Price'
+ref table 'Ticket Issue'
+ref table LocalDateTable_ad0a595b-58f1-49cc-a24c-7349cb52dce1
+ref table LocalDateTable_94bc4a86-9db9-4221-bcb9-4dd24b9ac548
+
+ref cultureInfo en-US
+

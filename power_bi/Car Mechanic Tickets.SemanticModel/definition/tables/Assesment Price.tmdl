@@ -1,0 +1,74 @@
+table 'Assesment Price'
+	lineageTag: 524ba3d5-1943-4ffd-b851-91160c139bea
+
+	measure 'Total Inspection Fee' =
+			
+			SUMX(
+			    'Ticket Issue',
+			    RELATED('Assesment Price'[Inspection Fee])
+			)
+		lineageTag: c7b78aa8-7923-49d0-b4c7-e83693810fc0
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Issue
+		dataType: string
+		lineageTag: 29ea8055-9563-43e9-bbaf-8dffc4272b45
+		summarizeBy: none
+		sourceColumn: Issue
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Inspection Fee'
+		dataType: double
+		lineageTag: 1716132e-1cbd-415a-bab8-047b9b6471a1
+		summarizeBy: none
+		sourceColumn: Inspection Fee
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Approx Repair Range'
+		dataType: string
+		lineageTag: db7e50a6-f9ff-4ac2-a912-2ff51c4d2a3e
+		summarizeBy: none
+		sourceColumn: Approx Repair Range
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Inspection Notes'
+		dataType: string
+		lineageTag: 27fd6365-d859-4df3-ab29-68f0e8fffec3
+		summarizeBy: none
+		sourceColumn: Inspection Notes
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Assesment Price' = m
+		mode: import
+		source =
+				let
+				    Source = GoogleSheets.Contents("https://docs.google.com/spreadsheets/d/1OeBQGEi8OVhlUa7uTE7YZnX2mk1BvTEZXMhbYzNuOjY/edit?gid=0#gid=0"),
+				    #"Assesment Price_Table" = Source{[name="Assesment Price",ItemKind="Table"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Assesment Price_Table", [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Issue", type text}, {"Inspection Fee", type text}, {"Approx Repair Range", type text}, {"Inspection Notes", type text}}),
+				    #"Replaced Value" = Table.ReplaceValue(#"Changed Type","BND","",Replacer.ReplaceText,{"Inspection Fee"}),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Replaced Value",{{"Inspection Fee", type number}})
+				in
+				    #"Changed Type1"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

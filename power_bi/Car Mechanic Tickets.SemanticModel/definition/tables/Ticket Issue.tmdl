@@ -1,0 +1,253 @@
+table 'Ticket Issue'
+	lineageTag: e437e7bf-8dec-42c6-95e9-1382727af7da
+
+	measure 'Tickets Raised Today' =
+			
+			VAR _Today = TODAY()
+			RETURN
+			CALCULATE(
+			    DISTINCTCOUNT('Ticket Issue'[Ticket number]),
+			    FILTER(
+			        ALL('Ticket Issue'),
+			        INT('Ticket Issue'[Ticket Raise].[Date]) = _Today
+			    )
+			)
+		formatString: 0
+		lineageTag: 533223d4-e061-4fa5-b7cd-e2f35ea21ab3
+
+	measure 'Open Tickets' =
+			
+			CALCULATE(
+			    COUNTROWS('Ticket Issue'),
+			    'Ticket Issue'[Open Ticket] = TRUE
+			)
+		formatString: 0
+		lineageTag: c124bffe-ba5b-4af6-84ec-18ff5d97b3f3
+
+	measure 'Pending Tickets' =
+			
+			CALCULATE(
+			    COUNTROWS('Ticket Issue'),
+			    LOWER(TRIM('Ticket Issue'[Resolve])) = "pending"
+			)
+		formatString: 0
+		lineageTag: dac9d90c-1145-4574-918d-0eb76e2850c7
+
+	column 'Ticket number'
+		dataType: string
+		lineageTag: 3451a213-2989-4101-ac83-1b4729166da9
+		summarizeBy: none
+		sourceColumn: Ticket number
+
+		annotation SummarizationSetBy = Automatic
+
+	column Name
+		dataType: string
+		lineageTag: 291ceb17-1dbb-4c5c-9b9f-20c1677b7be9
+		summarizeBy: none
+		sourceColumn: Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Phone Number'
+		dataType: string
+		lineageTag: 272d6701-f44a-4d0d-b157-9b141c98ddce
+		summarizeBy: none
+		sourceColumn: Phone Number
+
+		annotation SummarizationSetBy = Automatic
+
+	column Email
+		dataType: string
+		lineageTag: 23dd08ef-ee42-476e-aaf0-e12cb89c076b
+		summarizeBy: none
+		sourceColumn: Email
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Car Maker'
+		dataType: string
+		lineageTag: fba055d1-6b2a-45ab-b8fa-91ae8aa6eba3
+		summarizeBy: none
+		sourceColumn: Car Maker
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Car Model'
+		dataType: string
+		lineageTag: 3a30eda1-d34f-4670-963b-70e7ab0757bd
+		summarizeBy: none
+		sourceColumn: Car Model
+
+		annotation SummarizationSetBy = Automatic
+
+	column Issue
+		dataType: string
+		lineageTag: 064d5d25-9b1b-4519-aa1f-5e203cae4952
+		summarizeBy: none
+		sourceColumn: Issue
+
+		annotation SummarizationSetBy = Automatic
+
+	column comment
+		dataType: string
+		lineageTag: 200f6566-e596-47f9-a123-be012f33b841
+		summarizeBy: none
+		sourceColumn: comment
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ticket Raise'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 443765e2-1b38-4c0d-bdec-95f4b3456943
+		summarizeBy: none
+		sourceColumn: Ticket Raise
+
+		variation Variation
+			isDefault
+			relationship: 2ae9e84d-aa6b-40d5-9709-aa109b145bf8
+			defaultHierarchy: LocalDateTable_ad0a595b-58f1-49cc-a24c-7349cb52dce1.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Resolve
+		dataType: string
+		lineageTag: 4a285278-88e7-4d3c-85b1-c9171fc63d36
+		summarizeBy: none
+		sourceColumn: Resolve
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Chat ID'
+		dataType: int64
+		formatString: 0
+		lineageTag: 97e907f6-f67b-45ab-bf49-d345308e6768
+		summarizeBy: count
+		sourceColumn: Chat ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Followup Stage'
+		dataType: string
+		lineageTag: a36bfc94-d39d-4cf6-bf27-c2b6ae7130e7
+		summarizeBy: none
+		sourceColumn: Followup Stage
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Followup Notes'
+		dataType: string
+		lineageTag: 15021a9f-1f6e-466f-a098-39070c7df5b5
+		summarizeBy: none
+		sourceColumn: Followup Notes
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Send Followup'
+		dataType: string
+		lineageTag: 3dde059d-6612-4927-a7b6-d3097f8f7141
+		summarizeBy: none
+		sourceColumn: Send Followup
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Last Updated'
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: d6ee2f76-85a2-4042-9cd0-710a462f14a3
+		summarizeBy: none
+		sourceColumn: Last Updated
+
+		variation Variation
+			isDefault
+			relationship: c1911d7a-abcd-49e4-ab42-2568c4bf2776
+			defaultHierarchy: LocalDateTable_94bc4a86-9db9-4221-bcb9-4dd24b9ac548.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column waitingoncustomer
+		dataType: string
+		lineageTag: f67f68b7-208e-46d6-ae05-9328e280779a
+		summarizeBy: none
+		sourceColumn: waitingoncustomer
+
+		annotation SummarizationSetBy = Automatic
+
+	column Pending
+		dataType: string
+		lineageTag: 86e7918b-324a-4e2d-a3e2-94f803fc95c5
+		summarizeBy: none
+		sourceColumn: Pending
+
+		annotation SummarizationSetBy = Automatic
+
+	column Resolved
+		dataType: string
+		lineageTag: 891cb029-ec76-4c96-8097-68dd261a890e
+		summarizeBy: none
+		sourceColumn: Resolved
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'In Progress'
+		dataType: string
+		lineageTag: a3fc11bd-4df8-4872-9fe6-683cd7541209
+		summarizeBy: none
+		sourceColumn: In Progress
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cancelled
+		dataType: string
+		lineageTag: 5257a61a-dd00-4433-a75c-48acac81abf9
+		summarizeBy: none
+		sourceColumn: Cancelled
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Open Ticket'
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 9beda949-9aa0-4caa-b6dc-d821b1b4e03f
+		summarizeBy: none
+		sourceColumn: Open Ticket
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ticket Logged Today'
+		dataType: string
+		lineageTag: 1928c2fe-6c66-49cf-b2b3-c681fb9aadcd
+		summarizeBy: none
+		sourceColumn: Ticket Logged Today
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Ticket Issue' = m
+		mode: import
+		source =
+				let
+				    Source = GoogleSheets.Contents("https://docs.google.com/spreadsheets/d/1OeBQGEi8OVhlUa7uTE7YZnX2mk1BvTEZXMhbYzNuOjY/edit?gid=0#gid=0"),
+				    #"Ticket Issue_Table" = Source{[name="Ticket Issue",ItemKind="Table"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Ticket Issue_Table", [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Ticket number", type text}, {"Name", type text}, {"Phone Number", Int64.Type}, {"Email", type text}, {"Car Maker", type text}, {"Car Model", type text}, {"Issue", type text}, {"comment", type text}, {"Ticket Raise", type date}, {"Resolve", type text}, {"Chat ID", Int64.Type}, {"Followup Stage", type text}, {"Followup Notes", type text}, {"Send Followup", type text}, {"Last Updated", type datetime}}),
+				    #"Filtered Rows" = Table.SelectRows(#"Changed Type", each [Ticket number] <> null and [Ticket number] <> ""),
+				    #"Added Conditional Column" = Table.AddColumn(#"Filtered Rows", "waitingoncustomer", each if [Resolve] = "Waiting on Customer" then true else null),
+				    #"Added Conditional Column1" = Table.AddColumn(#"Added Conditional Column", "Pending", each if [Resolve] = "Pending" then true else null),
+				    #"Added Conditional Column2" = Table.AddColumn(#"Added Conditional Column1", "Resolved", each if [Resolve] = "Resolved" then true else null),
+				    #"Added Conditional Column3" = Table.AddColumn(#"Added Conditional Column2", "In Progress", each if [Resolve] = "In Progress" then true else null),
+				    #"Added Conditional Column4" = Table.AddColumn(#"Added Conditional Column3", "Cancelled", each if [Resolve] = "Cancelled" then true else null),
+				    #"Added Conditional Column5" = Table.AddColumn(#"Added Conditional Column4", "Open Ticket", each if [Resolve] = "Resolved" then false else if [Followup Stage] = "CLOSED" then false else true),
+				    #"Added Conditional Column6" = Table.AddColumn(#"Added Conditional Column5", "Ticket Logged Today", each if [Ticket Raise] = #date(2026, 12, 3) then true else null),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Added Conditional Column6",{{"Phone Number", type text}})
+				in
+				    #"Changed Type1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

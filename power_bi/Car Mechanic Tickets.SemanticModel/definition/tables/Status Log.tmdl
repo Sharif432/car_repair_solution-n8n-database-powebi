@@ -1,0 +1,92 @@
+table 'Status Log'
+	lineageTag: a79e12b7-699b-420e-9154-6c7c47ead9b8
+
+	column 'Log ID'
+		dataType: string
+		lineageTag: eef2e177-2c0a-4b89-9269-01761d44ff88
+		summarizeBy: none
+		sourceColumn: Log ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ticket number'
+		dataType: string
+		lineageTag: 15cb0768-ee30-4672-9ef7-5f55fe7dbd3a
+		summarizeBy: none
+		sourceColumn: Ticket number
+
+		annotation SummarizationSetBy = Automatic
+
+	column Timestamp
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 4605492b-0b98-482f-8156-243a97ac6b92
+		summarizeBy: none
+		sourceColumn: Timestamp
+
+		variation Variation
+			isDefault
+			relationship: 4fbcabf0-260e-4366-b1cb-8621f06bafdf
+			defaultHierarchy: LocalDateTable_d8ab0317-7a30-4e03-888f-d0d131bb8f2b.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Old Resolve'
+		dataType: string
+		lineageTag: 67f00600-497b-4c01-87d9-e2f360bed080
+		summarizeBy: none
+		sourceColumn: Old Resolve
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'New Resolve'
+		dataType: string
+		lineageTag: 52435bd8-acd9-42ee-8b37-b80361a0642f
+		summarizeBy: none
+		sourceColumn: New Resolve
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Followup Stage'
+		dataType: string
+		lineageTag: 89cb8f54-2fc5-45e3-badb-a1bfecb46580
+		summarizeBy: none
+		sourceColumn: Followup Stage
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Updated By'
+		dataType: string
+		lineageTag: 07e80dda-2b61-4fb4-aaa3-7027cb60a187
+		summarizeBy: none
+		sourceColumn: Updated By
+
+		annotation SummarizationSetBy = Automatic
+
+	column Notes
+		dataType: string
+		lineageTag: 5a4e57ca-c932-4596-a9ed-8713944213af
+		summarizeBy: none
+		sourceColumn: Notes
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Status Log' = m
+		mode: import
+		source =
+				let
+				    Source = GoogleSheets.Contents("https://docs.google.com/spreadsheets/d/1OeBQGEi8OVhlUa7uTE7YZnX2mk1BvTEZXMhbYzNuOjY/edit?gid=0#gid=0"),
+				    #"Status Log_Table" = Source{[name="Status Log",ItemKind="Table"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Status Log_Table", [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Log ID", type text}, {"Ticket number", type text}, {"Timestamp", type datetime}, {"Old Resolve", type text}, {"New Resolve", type text}, {"Followup Stage", type text}, {"Updated By", type text}, {"Notes", type text}}),
+				    #"Extracted Date" = Table.TransformColumns(#"Changed Type",{{"Timestamp", DateTime.Date, type date}}),
+				    #"Filtered Rows" = Table.SelectRows(#"Extracted Date", each [Ticket number] <> null and [Ticket number] <> "")
+				in
+				    #"Filtered Rows"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
