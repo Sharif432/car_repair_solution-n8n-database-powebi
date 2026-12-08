@@ -71,6 +71,6 @@ While Google Sheets provides an accessible spreadsheet UI for workshop staff dur
 * Persistent **Postgres Chat Memory** in n8n so active conversations survive container or Raspberry Pi restarts.
 * Native **Power BI PostgreSQL connector** with query folding and fast relational reporting.
 
-![Dashboard](power_bi/Screenshot/overview-dashboard.PNG)
+![Dashboard](power_bi/Screenshot/overview-dashboard.png)
 
 ![Architecture](n8n/workflowv2.drawio.png)
